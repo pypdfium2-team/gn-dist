@@ -3,9 +3,10 @@
 
 # gn-dist
 
-Binary distributions of [GN][] (generate-ninja) for Linux (glibc and musl).
+Build factory for binary distributions of [GN][] (generate-ninja) for Linux.
 
-Other systems are out of scope for this project. For Windows and macOS builds, please refer to [Google CIPD][].
+The purpose of this project and reason for its existence is making suitable versions of GN available to manylinux/musllinux containers of the various architectures.
+As such, other systems are out of scope for this project. For Windows and macOS builds, you probably want [Google CIPD][].
 
 [GN]: https://gn.googlesource.com/gn
 [Google CIPD]: https://chrome-infra-packages.appspot.com/p/gn/gn
@@ -14,24 +15,27 @@ Other systems are out of scope for this project. For Windows and macOS builds, p
 ```bash
 python3 -m pip install gn-dist
 
-# convenience wrapper script
+# wrapper script entrypoint
 GN_WRAPPER=$(which gn)
 $GN_WRAPPER --version
 
 # actual binary
 GN_EXE=$(python3 -c "from gn_dist import GN; print(str(GN))")
 $GN_EXE --version
-
-# to add the actual binary to PATH, you can do e.g.:
-GN_DIR="$(dirname $GN_EXE)"  # or use GN.parent above
-export PATH="$GN_DIR:$PATH"
-# ^ add this to your ~/.bashrc if you want
 ```
+Optionally, you may want to register `$GN_EXE` with your search path at a higher priority than the wrapper script.
+This can be achieved by symlinking to an existing directory in `$PATH` (e.g. `~/.local/bin`), or by prepending `dirname "$GN_EXE"` to `$PATH` itself (e.g. in `~/.profile` for persistence).
 
 ### Building
 
 [`./build_gn.py`](build_gn.py) automates the build process (run with `--help` for options, as usual).
 
+Build dependencies are `ninja` and a contemporary C++ compiler.
+Also, `git` is called by build/setup scripts to automatically retrieve source code and version info, but is theoretically avoidable by preparing the source tree manually.
+On Ubuntu, you might do e.g.:
+```bash
+sudo apt install --no-install-recommends git ninja build-essential
+```
 gn-dist's setup implies building GN. Run e.g. `pip install -v .` or `pyproject-build -wxn`.<br>
 Set `$BUILD_PARAMS` to pass options to `build_gn.py` through the setup layer.
 
