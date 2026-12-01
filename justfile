@@ -2,14 +2,14 @@
 # SPDX-License-Identifier: BSD-3-Clause
 
 list:
-    just -l
+	just -l
 
 build *args:
-    python3 build_gn.py {{args}}
+	python3 build_gn.py {{args}}
 
 sync-locks:
-    # assuming pypdfium2 and gn-dist share the same parent directory
-    cp ../pypdfium2/lock/*.txt -t lock/
+	# assuming pypdfium2 and gn-dist share the same parent directory
+	cp ../pypdfium2/lock/*.txt -t lock/
 update-actions $MIN_AGE='7':
 	pinact run -update -min-age "$MIN_AGE" || true
 update-all-pins: sync-locks update-actions
