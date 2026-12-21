@@ -3,3 +3,4 @@
 
 include build_gn.py
 include src/gn_dist/VERSION
+include patches/*.patch
