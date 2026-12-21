@@ -42,7 +42,7 @@ def build(env=None):
     if not GN_DIR.exists():
         run_cmd(["git", "clone", "https://gn.googlesource.com/gn/"], cwd=SBUILD_DIR)
         run_cmd(["git", "checkout", GN_REV], cwd=GN_DIR)
-        run_cmd(["git", "apply", "-v", "--ignore-whitespace", str(PROJECT_DIR/"patches"/"py36.patch")], cwd=GN_DIR)
+        run_cmd(["git", "apply", "-v", "--ignore-whitespace", str(PROJECT_DIR/"patches"/"python_compat.patch")], cwd=GN_DIR)
     
     args = [sys.executable, "build/gen.py", "--allow-warnings", "--no-static-libstdc++"]
     run_cmd(args, cwd=GN_DIR, env=env)

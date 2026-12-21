@@ -1,0 +1,122 @@
+diff --git a/build/gen.py b/build/gen.py
+index 2730b9ea..ace1c8d8 100755
+--- a/build/gen.py
++++ b/build/gen.py
+@@ -18,7 +18,7 @@ from ninja_file import NinjaFile, escape_path_ninja
+ from pinned import get_toolchain, install
+ from target import Arch, Platform, Target
+ 
+-assert sys.version_info >= (3, 9, 0)
++#assert sys.version_info >= (3, 9, 0)
+ 
+ SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+ REPO_ROOT = os.path.dirname(SCRIPT_DIR)
+@@ -172,8 +172,9 @@ def is_gcc(cxx):
+       f'{cxx} -dM -E -',
+       shell=True,
+       stdin=subprocess.DEVNULL,
+-      text=True,
+-      capture_output=True)
++      universal_newlines=True,
++      stdout=subprocess.PIPE,
++      stderr=subprocess.STDOUT)
+ 
+   return ret.returncode == 0 and "#define __GNUC__" in ret.stdout and not "#define __clang__" in ret.stdout
+ 
+@@ -461,21 +462,23 @@ def WriteGNNinja(path, platform, host, options, args_list):
+     ld = os.environ.get('LD', 'g++')
+     ar = os.environ.get('AR', 'ar')
+   # Linux and mac are currently the only supported hosts for hermetic clang.
+-  elif not (cxx := os.environ.get('CXX')) and any([platform.is_linux(), platform.is_darwin()]):
+-    target = Target(platform, Arch.target())
+-    toolchain = get_toolchain(Target.host(), target)
+-    install(toolchain.packages)
+-
+-    cxx = toolchain.env['CXX']
+-    ld = os.environ.get('LD', toolchain.env['LD'])
+-    ar = os.environ.get('AR', toolchain.env['AR'])
+-    if toolchain.sysroot:
+-      cflags.append(f'--sysroot={toolchain.sysroot}')
+-      ldflags.append(f'--sysroot={toolchain.sysroot}')
+   else:
+-    cxx = cxx or 'clang++'
+-    ld = os.environ.get('LD', cxx)
+-    ar = os.environ.get('AR', 'ar')
++    cxx = os.environ.get('CXX')
++    if not cxx and any([platform.is_linux(), platform.is_darwin()]):
++      target = Target(platform, Arch.target())
++      toolchain = get_toolchain(Target.host(), target)
++      install(toolchain.packages)
++
++      cxx = toolchain.env['CXX']
++      ld = os.environ.get('LD', toolchain.env['LD'])
++      ar = os.environ.get('AR', toolchain.env['AR'])
++      if toolchain.sysroot:
++        cflags.append(f'--sysroot={toolchain.sysroot}')
++        ldflags.append(f'--sysroot={toolchain.sysroot}')
++    else:
++      cxx = cxx or 'clang++'
++      ld = os.environ.get('LD', cxx)
++      ar = os.environ.get('AR', 'ar')
+ 
+   cflags += os.environ.get('CFLAGS', '').split()
+   cflags += os.environ.get('CXXFLAGS', '').split()
+diff --git a/build/ninja_file.py b/build/ninja_file.py
+index d5b6a3d2..1cd39410 100644
+--- a/build/ninja_file.py
++++ b/build/ninja_file.py
+@@ -9,6 +9,7 @@ import os
+ import pathlib
+ import shlex
+ import sys
++from typing import Sequence, Dict
+ 
+ 
+ def escape_path_ninja(path):
+@@ -25,9 +26,9 @@ def escape_path_command(path):
+ class Action:
+   rule: 'DummyRule'
+   output: pathlib.Path
+-  inputs: list[pathlib.Path] = dataclasses.field(default_factory=list)
+-  implicit_inputs: list[pathlib.Path] = dataclasses.field(default_factory=list)
+-  variables: dict[str, str] = dataclasses.field(default_factory=dict)
++  inputs: Sequence[pathlib.Path] = dataclasses.field(default_factory=list)
++  implicit_inputs: Sequence[pathlib.Path] = dataclasses.field(default_factory=list)
++  variables: Dict[str, str] = dataclasses.field(default_factory=dict)
+ 
+   def __str__(self):
+     return str(self.output)
+diff --git a/build/pinned.py b/build/pinned.py
+index f9fedc97..0d51a64b 100644
+--- a/build/pinned.py
++++ b/build/pinned.py
+@@ -9,7 +9,7 @@ import json
+ import pathlib
+ import shutil
+ import subprocess
+-from typing import Optional
++from typing import Optional, Sequence, Dict
+ 
+ from target import Arch, Platform, Target
+ 
+@@ -38,9 +38,9 @@ class Package:
+ 
+ @dataclasses.dataclass(frozen=True)
+ class Toolchain:
+-  packages: list[Package]
++  packages: Sequence[Package]
+   sysroot: Optional[pathlib.Path]
+-  env: dict[str, str]
++  env: Dict[str, str]
+ 
+ 
+ def get_toolchain(host: Target,
+@@ -81,7 +81,7 @@ def get_toolchain(host: Target,
+   )
+ 
+ 
+-def install(packages: list[Package]):
++def install(packages: Sequence[Package]):
+   """Installs packages locally via `cipd ensure`."""
+   cipd_bin = shutil.which('cipd')
+   if not cipd_bin:

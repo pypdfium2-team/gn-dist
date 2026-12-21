@@ -84,7 +84,7 @@ python3 -m venv /projects/.venv
 export PATH="$/projects/.venv/bin:${PATH}"
 python3 -m pip install -U pip
 python3 -m pip install -U setuptools wheel build auditwheel
-python3 -m pip install -U ninja  # scikit-build/ninja-python-distributions
+python3 -m pip install -U ninja dataclasses
 cd /projects/gn-dist
 ./build_gn.py --help  # informational
 BUILD_PARAMS="-c clang --clang-path /opt/clang" python3 -m build -wxn
