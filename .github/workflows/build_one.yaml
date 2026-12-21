@@ -47,7 +47,7 @@ jobs:
         uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       
       - name: Build wheels
-        uses: loong64/cibuildwheel@68b120a4eebfced99ef9c9f4c7c57bd7bdd04cbb # v4.2.1
+        uses: loong64/cibuildwheel@7db76ce54b38e2361796b74b807be9eab282ec06 # v4.4.0
         env:
           CIBW_BUILD: "${{ inputs.cibw_py_ver }}-${{ inputs.cibw_os }}_${{ inputs.cibw_arch }}"
           CIBW_ARCHS: "${{ inputs.cibw_arch }}"
@@ -55,7 +55,7 @@ jobs:
           output-dir: wheelhouse
       
       - name: Upload artifact
-        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           path: ./wheelhouse/*.whl
           name: dist-cibw-${{ inputs.cibw_os }}_${{ inputs.cibw_arch }}
