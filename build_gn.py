@@ -33,6 +33,9 @@ def env_prepend(key, value, sep):
 def _make_executable(path):
     path.chmod(path.stat().st_mode | stat.S_IXUSR | stat.S_IXGRP | stat.S_IXOTH)
 
+def _apply_patch(name, cwd=GN_DIR):
+    run_cmd(["git", "apply", "-v", "--ignore-whitespace", str(PROJECT_DIR/"patches"/f"{name}.patch")], cwd=cwd)
+
 
 def build(env=None):
     
@@ -42,7 +45,8 @@ def build(env=None):
     if not GN_DIR.exists():
         run_cmd(["git", "clone", "https://gn.googlesource.com/gn/"], cwd=SBUILD_DIR)
         run_cmd(["git", "checkout", GN_REV], cwd=GN_DIR)
-        run_cmd(["git", "apply", "-v", "--ignore-whitespace", str(PROJECT_DIR/"patches"/"python_compat.patch")], cwd=GN_DIR)
+        if sys.version_info < (3, 9):
+            _apply_patch("python_compat")
     
     args = [sys.executable, "build/gen.py", "--allow-warnings", "--no-static-libstdc++"]
     run_cmd(args, cwd=GN_DIR, env=env)
