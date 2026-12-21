@@ -69,14 +69,13 @@ Then edit `build_gn.py` to pass `--no-last-commit-position` to GN's `build/gen.p
 
 #### Containerization
 
-To manually build gn-dist in a manylinux2014 container, you can do e.g.:
+To manually build gn-dist in a `manylinux_2_28` container, you can do e.g.:
 
 ```bash
-docker run -v "${PWD}:/projects/gn-dist" --security-opt label=disable -it quay.io/pypa/manylinux2014_x86_64 bash
+podman run -v "${PWD}:/projects/gn-dist" --security-opt label=disable -it quay.io/pypa/manylinux_2_28_x86_64 bash
 ```
 ```bash
-# this would test python 3.6 compatibility - to use a contemporary version of python, comment in the lines below instead
-yum install -y python3
+yum install -y python36  # to test compatibility
 #manylinux-interpreters ensure cp314-cp314
 #export PATH="/opt/python/cp314-cp314/bin:${PATH}"
 manylinux-install-clang -v latest
